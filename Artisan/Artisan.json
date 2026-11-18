@@ -12,5 +12,5 @@
     "RepoUrl": "https://github.com/cycleapple/Artisan/tree/api13-tw",
     "DalamudApiLevel": 13,
     "DownloadLinkTesting": "https://love.puni.sh/plugins/Artisan/Testing/latest.zip",
-    "ChangeLog": "修正宇宙探索收藏品的低、中、高品質門檻計算；選擇最低品質時不再錯誤要求製作至滿品質。"
+    "ChangeLog": "修正 Raphael 使用內建配方資料庫造成的求解失敗，改以遊戲內實際配方數值求解；錯誤訊息顯示真正失敗原因，並保留完整診斷記錄。"
 }

@@ -89,7 +89,9 @@ namespace Artisan.CraftingLogic.Solvers
                 Svc.Log.Information("Spawning Raphael process");
 
                 var manipulation = craft.UnlockedManipulation ? "--manipulation" : "";
-                var itemText = $"--recipe-id {craft.RecipeId}";
+                // Use the active game's recipe values: the bundled CLI's recipe
+                // database can differ by region/version, and cosmic recipes scale.
+                var itemText = $"--custom-recipe {craft.LevelTable.RowId} {craft.CraftProgress} {craft.CraftQualityMax} {craft.CraftDurability} {(craft.CraftExpert ? 1 : 0)}";
                 var extraArgsBuilder = new StringBuilder();
 
                 extraArgsBuilder.Append($"--initial {craft.InitialQuality} "); // must always have a space after
@@ -163,9 +165,15 @@ namespace Artisan.CraftingLogic.Solvers
 
                         if (process.ExitCode != 0)
                         {
-                            var errorLine = error.Split(['\r', '\n'], StringSplitOptions.RemoveEmptyEntries).FirstOrDefault()
+                            if (!string.IsNullOrWhiteSpace(error))
+                                Svc.Log.Error($"Raphael 配方 {craft.RecipeId} 求解錯誤（結束代碼 {process.ExitCode}）：\n{error}");
+                            var errorLines = error.Split(['\r', '\n'], StringSplitOptions.RemoveEmptyEntries);
+                            // Rust puts the panic location before the actual cause.
+                            var reason = errorLines.FirstOrDefault(line =>
+                                !line.StartsWith("thread '") && !line.StartsWith("note:"))
+                                ?? errorLines.FirstOrDefault()
                                 ?? $"Raphael 結束代碼：{process.ExitCode}";
-                            SetFailure(craft.RecipeId, errorLine);
+                            SetFailure(craft.RecipeId, reason);
                             return;
                         }
 
