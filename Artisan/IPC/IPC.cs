@@ -1,4 +1,4 @@
-﻿using Artisan.Autocraft;
+using Artisan.Autocraft;
 using Artisan.CraftingLists;
 using Artisan.CraftingLogic;
 using Artisan.CraftingLogic.Solvers;
@@ -202,6 +202,11 @@ namespace Artisan.IPC
 
         private static unsafe void QueueCraftX(Lumina.Excel.Sheets.Recipe recipe, ushort recipeId, int amount)
         {
+            if (recipe.Number == 0)
+            {
+                QueueCosmicCraftX(recipe, recipeId, amount);
+                return;
+            }
             var selectionDeadline = Environment.TickCount64 + CosmicRecipeSelectionTimeoutMs;
             var selectionFailed = false;
 
@@ -242,6 +247,42 @@ namespace Artisan.IPC
                 P.Config.CraftingX = true;
                 Endurance.ToggleEndurance(true);
             });
+        }
+
+        private static unsafe void QueueCosmicCraftX(Lumina.Excel.Sheets.Recipe recipe, ushort recipeId, int amount)
+        {
+            var gate = new CosmicCraftSelectionGate(recipeId, Environment.TickCount64, CosmicRecipeSelectionTimeoutMs);
+            Func<PreCrafting.TaskResult> select = () => PreCrafting.TaskSelectRecipe(recipe);
+            void EnsureSelection()
+            {
+                if (!PreCrafting.Tasks.Any(task => task.task == select))
+                    PreCrafting.Tasks.Add((select, TimeSpan.FromMilliseconds(500)));
+            }
+            EnsureSelection();
+            P.TM.Enqueue(() =>
+            {
+                var selected = Operations.GetSelectedRecipeEntry();
+                var actualId = selected == null ? (ushort)0 : selected->RecipeId;
+                var done = gate.Tick(Environment.TickCount64, PreCrafting.Tasks.Count != 0,
+                    Crafting.CurState is Crafting.State.IdleBetween or Crafting.State.IdleNormal,
+                    Crafting.GetCosmicAddon() != null, actualId, EnsureSelection,
+                    () =>
+                    {
+                        Endurance.IPCOverride = true;
+                        Endurance.RecipeID = recipeId;
+                        P.Config.CraftX = amount;
+                        P.Config.CraftingX = true;
+                        Endurance.ToggleEndurance(true);
+                    },
+                    () =>
+                    {
+                        var reason = $"宇宙配方選取逾時：要求 {recipeId}，目前 {actualId}；未啟動製作。";
+                        CraftRequestFailures[recipeId] = reason;
+                        DuoLog.Error(reason);
+                    });
+                if (done) PreCrafting.Tasks.RemoveAll(task => task.task == select);
+                return done;
+            }, CosmicRecipeSelectionTimeoutMs + 5_000, true, $"SelectAndStartCosmicRecipe:{recipeId}");
         }
 
         public static bool IsBusy()

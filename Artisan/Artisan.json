@@ -1,16 +1,16 @@
 {
-    "Author": "Taurenkey (Puni.sh)",
-    "Name": "Artisan",
-    "Punchline": "全方位生產製作輔助插件。",
-    "Description": "提供製作求解、製作清單、巨集與耐久製作等功能。",
-    "InternalName": "Artisan",
-    "ApplicableVersion": "any",
-    "IconUrl": "https://s3.puni.sh/media/plugin/6/icon-3h8wd5b9qr.png",
-    "Tags": [
-        "crafting"
-    ],
-    "RepoUrl": "https://github.com/cycleapple/Artisan/tree/api13-tw",
-    "DalamudApiLevel": 13,
-    "DownloadLinkTesting": "https://love.puni.sh/plugins/Artisan/Testing/latest.zip",
-    "ChangeLog": "修正 Raphael 使用內建配方資料庫造成的求解失敗，改以遊戲內實際配方數值求解；錯誤訊息顯示真正失敗原因，並保留完整診斷記錄。"
+  "Author": "Taurenkey (Puni.sh)",
+  "Name": "Artisan",
+  "Punchline": "全方位生產製作輔助插件。",
+  "Description": "全方位生產製作輔助插件。4.0.4.28 修正宇宙配方選取與啟動交接，確認目標配方及閒置狀態後才啟動；選取改變會重選，逾時安全停止。保留 Raphael 配方資料與品質門檻修正。",
+  "InternalName": "Artisan",
+  "ApplicableVersion": "any",
+  "IconUrl": "https://s3.puni.sh/media/plugin/6/icon-3h8wd5b9qr.png",
+  "Tags": [
+    "crafting"
+  ],
+  "RepoUrl": "https://github.com/cycleapple/Artisan/tree/api13-tw",
+  "DalamudApiLevel": 13,
+  "DownloadLinkTesting": "https://love.puni.sh/plugins/Artisan/Testing/latest.zip",
+  "ChangeLog": "修正宇宙配方選擇工作提早完成，以及選取確認與啟動之間的空窗。啟動時再次確認正確配方、宇宙製作視窗與閒置狀態；選取錯誤會重試，逾時不啟動製作，只清除本次選取工作。"
 }

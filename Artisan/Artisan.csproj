@@ -1,9 +1,9 @@
-﻿<?xml version="1.0" encoding="utf-8"?>
+<?xml version="1.0" encoding="utf-8"?>
 <Project Sdk="Microsoft.NET.Sdk">
   <PropertyGroup>
     <Authors></Authors>
     <Company></Company>
-    <Version>4.0.4.27</Version>
+    <Version>4.0.4.28</Version>
     <Description>全方位生產製作輔助插件。</Description>
     <Copyright>Taurenkey</Copyright>
   </PropertyGroup>

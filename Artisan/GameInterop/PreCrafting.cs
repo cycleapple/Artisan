@@ -1,4 +1,4 @@
-﻿using Artisan.Autocraft;
+using Artisan.Autocraft;
 using Artisan.CraftingLists;
 using Artisan.CraftingLogic;
 using Artisan.GameInterop.CSExt;
@@ -486,11 +486,14 @@ public unsafe static class PreCrafting
     public static TaskResult TaskSelectRecipe(Recipe recipe)
     {
         var re = Operations.GetSelectedRecipeEntry();
-        if ((re != null && re->RecipeId == recipe.RowId) || (Crafting.CurState is not Crafting.State.IdleBetween and not Crafting.State.IdleNormal))
+        if (recipe.Number != 0 && ((re != null && re->RecipeId == recipe.RowId)
+            || (Crafting.CurState is not Crafting.State.IdleBetween and not Crafting.State.IdleNormal)))
             return TaskResult.Done;
 
         if (recipe.Number == 0)
         {
+            if (Crafting.CurState is not Crafting.State.IdleBetween and not Crafting.State.IdleNormal)
+                return TaskResult.Retry;
             var addon = Crafting.GetCosmicAddon();
 
             if (addon == null)
@@ -499,6 +502,8 @@ public unsafe static class PreCrafting
                     AgentRecipeNote.Instance()->OpenRecipeByRecipeId(recipe.RowId);
                 return TaskResult.Retry;
             }
+
+            if (re != null && re->RecipeId == recipe.RowId) return TaskResult.Done;
 
             var rd = RecipeNoteRecipeData.Ptr();
             if (rd == null)
